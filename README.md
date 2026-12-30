@@ -83,6 +83,7 @@ All methods get the same samples, without the extreme ones.
 | raw | d=10, ER4 | 7.2 | **3.7** | 7.1 | 25.5 | 18.7 | 35.9 | 40 | 2.4 |
 | raw | d=20, ER4 | **4.0** | 31.8 | 39.1 | 62.7 | 65.2 | 76.5 | 80 | 1.4 |
 | raw | d=50, ER4 | **10.9** | 114.9 | 148.8 | 141.4 | - | 187.3 | 200 | 2.4 |
+| raw | d=100, ER4 | **16.9** | 262.1 | 280.9 | 297.2 | - | 353.6 | 400 | 6.0 |
 | standardized | d=10, ER2 | **1.1** | 22.0 | 23.5 | 17.4 | - | 13.3 | 20 | 1.0 |
 | standardized | d=20, ER2 | **2.6** | 71.2 | 63.4 | 35.0 | - | 31.0 | 40 | 2.4 |
 | standardized | d=50, ER2 | **4.8** | 210.5 | 249.5 | 85.6 | - | 73.1 | 100 | 4.0 |
@@ -90,6 +91,7 @@ All methods get the same samples, without the extreme ones.
 | standardized | d=10, ER4 | **7.2** | 34.3 | 30.5 | 36.9 | - | 35.9 | 40 | 2.4 |
 | standardized | d=20, ER4 | **4.0** | 128.2 | 127.3 | 77.6 | - | 76.5 | 80 | 1.4 |
 | standardized | d=50, ER4 | **11.0** | 621.4 | 640.2 | 191.2 | - | 187.3 | 200 | 2.4 |
+| standardized | d=100, ER4 | **16.5** | 1699.0 | 1820.7 | 367.3 | - | 353.6 | 400 | 6.0 |
 
 Moral graph, raw data, mean F1 (1 is perfect):
 
@@ -102,6 +104,7 @@ Moral graph, raw data, mean F1 (1 is perfect):
 | d=10, ER4 | **0.99** | 0.96 | 0.97 | 0.90 | **0.99** | 0.76 | 0.63 |
 | d=20, ER4 | **0.97** | 0.87 | 0.88 | 0.77 | 0.93 | 0.63 | 0.41 |
 | d=50, ER4 | **0.97** | 0.73 | 0.82 | 0.70 | 0.85 | 0.55 | 0.31 |
+| d=100, ER4 | **0.97** | 0.63 | 0.78 | 0.65 | 0.75 | 0.52 | 0.29 |
 
 The last three columns are the moral graphs of the graphs that these methods return.
 
@@ -116,7 +119,7 @@ Other settings, d = 20, raw data, SHD:
 
 Sachs protein data (853 cells, of which 3 extreme ones are left out, 11 variables, 18 reference edges), raw: this code 16, SCORE 17, variance order 17, empty graph 18, PC 19, NOTEARS 20.
 
-Run time per graph on one CPU core: 2-3 s (d = 10), 10-30 s (d = 20), 2-8 min (d = 50), 23 min (d = 100, ER2). `moral_graph` alone: with `score_matching` 1-5 s (d = 10 and 20), 16-28 s (d = 50), 1-2 min (d = 100); with `regression` less than 10 s.
+Run time per graph on one CPU core: 2-3 s (d = 10), 10-30 s (d = 20), 2-8 min (d = 50), 23-54 min (d = 100). `moral_graph` alone: with `score_matching` 1-5 s (d = 10 and 20), 16-28 s (d = 50), 1-2 min (d = 100); with `regression` less than 10 s.
 
 SCORE and variance order use spline-based pruning here instead of the original CAM pruning in R. All per-graph results are in `results/`.
 
