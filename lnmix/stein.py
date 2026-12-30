@@ -12,11 +12,19 @@ def _sq(U):
     return np.maximum(g[:, None] + g[None] - 2 * U @ U.T, 0)
 
 
-def bandwidth(X):
-    """s_l = std_l * median pairwise distance of the standardised data (SCORE's heuristic, unit-free)."""
+def bandwidth(X, rule="median"):
+    """median: s_l = c std_l with c the median pairwise distance of the standardised data (SCORE's heuristic, unit-free).
+    rank:   s_l = c std_l with c the largest value for which the kernel matrix has numerical rank close to n (Sec. 4.4 of the paper)."""
     sd = X.std(0)
     D = _sq((X - X.mean(0)) / sd)
-    return np.sqrt(np.median(D[np.triu_indices(len(X), 1)])) * sd
+    c = np.sqrt(np.median(D[np.triu_indices(len(X), 1)]))
+    if rule == "rank":
+        for m in (2.0, 1.5, 1.0, 0.75, 0.5, 0.35, 0.25, 0.15, 0.1):
+            w = np.linalg.eigvalsh(np.exp(-D / (2 * (m * c) ** 2)))
+            if (w > 1e-6 * w[-1]).sum() >= 0.95 * len(X):
+                break
+        c *= m
+    return c * sd
 
 
 def hessian(X, eta=1e-2, rule="median", diag_only=False):
@@ -31,12 +39,12 @@ def hessian(X, eta=1e-2, rule="median", diag_only=False):
         Y = Z @ W.T
         H = W.T @ (_hessian(Y, eta) / (Y.std(0)[:, None] * Y.std(0))) @ W
         return np.einsum("kii->ki", H).copy() if diag_only else H
-    return _hessian(X, eta, diag_only)
+    return _hessian(X, eta, diag_only, rule)
 
 
-def _hessian(X, eta=1e-2, diag_only=False):
+def _hessian(X, eta=1e-2, diag_only=False, rule="median"):
     n, d = X.shape
-    s, sd = bandwidth(X), X.std(0)
+    s, sd = bandwidth(X, rule), X.std(0)
     U = (X - X.mean(0)) / s
     K = np.exp(-_sq(U) / 2)
     F = cho_factor(K + eta * np.eye(n), lower=True, check_finite=False)

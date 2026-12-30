@@ -6,6 +6,8 @@ from lnmix.graph import cpdag, is_dag, covered
 from lnmix.regress import Additive
 from lnmix.stein import hessian
 from lnmix.main import lnmix
+from lnmix.metrics import evaluate, evaluate_moral
+from lnmix.moral import moral_graph
 
 
 def show(M):
@@ -59,6 +61,23 @@ def t_class(reps=25, n=40000):
     return ok / reps
 
 
+def t_moral(reps=10):
+    """The moral graph is the same for every DAG of a class, and the estimators recover it on small graphs."""
+    f1 = {"dag": [], "score_matching": [], "regression": []}
+    for r in range(reps):
+        rng = np.random.default_rng([500 + r, 10, 2])
+        A = er_dag(10, 20, rng)
+        X, sem = simulate(A, 1000, rng)
+        for C in (cpdag(A), true_class(A, sem)):
+            assert evaluate(C, A, C)["moral_errors"] == 0
+        for m in f1:
+            N = moral_graph(X, m)
+            assert (N == N.T).all() and not N.diagonal().any()
+            f1[m].append(evaluate_moral(N, A)["moral_f1"])
+    print("moral graph, d=10, mean F1:", {m: round(float(np.mean(v)), 3) for m, v in f1.items()})
+    assert np.mean(f1["dag"]) > 0.95 and np.mean(f1["score_matching"]) > 0.88 and np.mean(f1["regression"]) > 0.88
+
+
 def t_small(n=1000, reps=10):
     sd = .4
     def spouse(r):      # h->j nonlinear, i = j + k linear.   0=h 1=j 2=k 3=i
@@ -85,5 +104,5 @@ def t_small(n=1000, reps=10):
 
 
 if __name__ == "__main__":
-    t_stein(); t_cpdag(); t_class(); t_small()
+    t_stein(); t_cpdag(); t_class(); t_moral(); t_small()
     print("tests done")

@@ -1,5 +1,6 @@
 """python bench.py --out DIR --d 10,20 --methods lnmix,score --reps 10 [--er 2,4 --n 1000 --plin .5]"""
 import argparse, os, signal, time, traceback
+from functools import partial
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
 import multiprocessing as mp
@@ -9,10 +10,13 @@ from lnmix import baselines as B
 from lnmix.main import lnmix
 from lnmix.data import er_dag, simulate, true_class
 from lnmix.graph import cpdag
-from lnmix.metrics import evaluate
+from lnmix.metrics import evaluate, evaluate_moral
+from lnmix.moral import moral_graph
+from lnmix.regress import inliers
 
-def lnmix_nojac(X, seed=0):
-    return lnmix(X, seed=seed, jac=False)
+
+def lnmix_nojac(X, seed=0, trim=40):
+    return lnmix(X, seed=seed, trim=trim, jac=False)
 
 
 def empty(X, seed=0):
@@ -21,6 +25,14 @@ def empty(X, seed=0):
 
 METHODS = dict(lnmix=lnmix, lnmix_nojac=lnmix_nojac, empty=empty, ges_bic=B.ges_bic, score=B.score, varsort=B.varsort, pc_fisherz=B.pc_fisherz,
                pc_kci=B.pc_kci, ges_gs=B.ges_gs, notears=B.notears, notears_mlp=B.notears_mlp)
+MORAL = {f"moral_{m}": partial(moral_graph, method=m, trim=None) for m in ("score_matching", "regression", "stein")}      # only a moral graph
+MORAL["moral_partial_corr"] = B.partial_corr
+
+
+def run(m, X, seed=0, trim=40):
+    """Every method gets the same rows: those without extreme values."""
+    Z = inliers(X, trim)
+    return {**METHODS, **MORAL}[m](Z, seed=seed, **({"trim": None} if m.startswith("lnmix") else {})), len(Z)
 
 
 def job(t):
@@ -40,9 +52,9 @@ def job(t):
         else:
             t0 = time.time()
             signal.alarm(limit)
-            M = METHODS[m](X, seed=seed)
+            M, row["rows"] = run(m, X, seed)
             signal.alarm(0)
-        row.update(evaluate(M, A, C), status="ok")
+        row.update(evaluate_moral(M, A) if m in MORAL else evaluate(M, A, C), status="ok")
     except TimeoutError:
         row["status"] = "timeout"
     except Exception as e:
@@ -77,7 +89,7 @@ def main():
     print("status:\n", D.groupby(["method", "status"]).size().to_string())
     ok = D[D.status == "ok"]
     if len(ok):
-        c = ["shd", "shd_class", "prec", "rec", "f1", "len_f1", "dir_err", "id_rec", "n_edge", "n_dir", "class_dir", "true_edge", "time"]
+        c = [v for v in ("shd", "shd_class", "prec", "rec", "f1", "len_f1", "dir_err", "id_rec", "n_edge", "class_dir", "true_edge", "moral_f1", "time") if v in ok]
         with pd.option_context("display.width", 220, "display.max_columns", 30):
             print(ok.groupby(["er", "d", "n", "plin", "method"])[c].mean().round(3).to_string())
 

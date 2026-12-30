@@ -1,5 +1,6 @@
 """Baselines. All return a PDAG (bool matrix). Library failures are raised, never replaced."""
 import numpy as np
+from scipy.stats import norm
 from .stein import hessian
 from .regress import Additive
 
@@ -68,3 +69,12 @@ def ges_bic(X, seed=0):
     """GES with the linear-Gaussian BIC."""
     from causallearn.search.ScoreBased.GES import ges
     return _cl(ges(X - X.mean(0), score_func="local_score_BIC")["G"].graph)
+
+
+def partial_corr(X, seed=0, alpha=1e-3):
+    """Moral graph of a linear Gaussian model: nonzero partial correlations given all other variables (Fisher z)."""
+    n, d = X.shape
+    P = np.linalg.inv(np.corrcoef(X.T))
+    r = -P / np.sqrt(np.outer(P.diagonal(), P.diagonal()))
+    np.fill_diagonal(r, 0)
+    return 2 * norm.sf(np.sqrt(n - d - 1) * np.abs(np.arctanh(r))) < alpha
