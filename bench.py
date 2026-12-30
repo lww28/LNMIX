@@ -1,4 +1,4 @@
-"""python bench.py --out DIR --d 10,20 --methods correct,score --reps 10 [--er 2,4 --n 1000 --plin .5]"""
+"""python bench.py --out DIR --d 10,20 --methods lnmix,score --reps 10 [--er 2,4 --n 1000 --plin .5]"""
 import argparse, os, signal, time, traceback
 for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(v, "1")
@@ -6,20 +6,20 @@ import multiprocessing as mp
 import numpy as np
 import pandas as pd
 from lnmix import baselines as B
-from lnmix.correct import lnmix_correct
+from lnmix.main import lnmix
 from lnmix.data import er_dag, simulate, true_class
 from lnmix.graph import cpdag
 from lnmix.metrics import evaluate
 
-def correct_nojac(X, seed=0):
-    return lnmix_correct(X, seed=seed, jac=False)
+def lnmix_nojac(X, seed=0):
+    return lnmix(X, seed=seed, jac=False)
 
 
 def empty(X, seed=0):
     return np.zeros((X.shape[1],) * 2, bool)
 
 
-METHODS = dict(correct=lnmix_correct, correct_nojac=correct_nojac, empty=empty, ges_bic=B.ges_bic, score=B.score, varsort=B.varsort, pc_fisherz=B.pc_fisherz,
+METHODS = dict(lnmix=lnmix, lnmix_nojac=lnmix_nojac, empty=empty, ges_bic=B.ges_bic, score=B.score, varsort=B.varsort, pc_fisherz=B.pc_fisherz,
                pc_kci=B.pc_kci, ges_gs=B.ges_gs, notears=B.notears, notears_mlp=B.notears_mlp)
 
 
@@ -57,7 +57,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True); p.add_argument("--name", default="bench")
     p.add_argument("--d", default="10"); p.add_argument("--er", default="2,4"); p.add_argument("--n", default="1000")
-    p.add_argument("--plin", default="0.5"); p.add_argument("--methods", default="correct,score")
+    p.add_argument("--plin", default="0.5"); p.add_argument("--methods", default="lnmix,score")
     p.add_argument("--reps", type=int, default=10); p.add_argument("--seed0", type=int, default=0)
     p.add_argument("--partial", action="store_true"); p.add_argument("--std", action="store_true")
     p.add_argument("--limit", type=int, default=7200); p.add_argument("--procs", type=int, default=os.cpu_count() // 2)

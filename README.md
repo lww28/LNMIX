@@ -30,7 +30,7 @@ where j has no other parents than i and the parents of i, the direction is not i
 
 ## Algorithm
 
-`lnmix/correct.py`:
+`lnmix/main.py`:
 
 1. **Initial order.** Estimate the Jacobian of the score with the Stein estimator and repeatedly remove the variable
    with the most constant diagonal entry.
@@ -49,8 +49,8 @@ pip install -r requirements.txt
 ```
 
 ```python
-from lnmix.correct import lnmix_correct
-M = lnmix_correct(X)          # X: array of shape (n samples, d variables)
+from lnmix.main import lnmix
+M = lnmix(X)                  # X: array of shape (n samples, d variables)
 # M[i, j] and not M[j, i]:  i -> j
 # M[i, j] and M[j, i]:      i - j, direction not identifiable
 ```
@@ -94,7 +94,7 @@ SCORE and variance order use spline-based pruning here instead of the original C
 
 | file | content |
 |---|---|
-| `lnmix/correct.py` | the algorithm |
+| `lnmix/main.py` | the algorithm |
 | `lnmix/stein.py`, `regress.py`, `order_search.py` | score Jacobian, spline regressions, search over orders |
 | `lnmix/data.py` | simulated models and their exact identifiable graph |
 | `lnmix/baselines.py` | SCORE, variance order, PC, GES, NOTEARS |
@@ -102,8 +102,8 @@ SCORE and variance order use spline-based pruning here instead of the original C
 
 ```bash
 python tests.py
-python bench.py --out out --name raw --d 10,20 --methods correct,score,pc_fisherz,notears
-python bench.py --out out --name std --std --d 10,20 --methods correct,score,pc_fisherz,notears
+python bench.py --out out --name raw --d 10,20 --methods lnmix,score,pc_fisherz,notears
+python bench.py --out out --name std --std --d 10,20 --methods lnmix,score,pc_fisherz,notears
 ```
 
 `sachs.py` reads `data/cyto_full_data.csv` and `data/cyto_full_target.csv` from the Causal Discovery Toolbox (`cdt`).

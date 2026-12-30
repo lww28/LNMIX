@@ -12,7 +12,7 @@ for a, b in E.itertuples(index=False):
 X = D.values[:853].astype(float)
 rows = []
 for tr, Z in (("raw", X), ("std", (X - X.mean(0)) / X.std(0)), ("log", (lambda L: (L - L.mean(0)) / L.std(0))(np.log(X)))):
-    for m in ("empty", "correct", "correct_nojac", "score", "varsort", "pc_fisherz", "notears", "ges_bic"):
+    for m in ("empty", "lnmix", "lnmix_nojac", "score", "varsort", "pc_fisherz", "notears", "ges_bic"):
         M = METHODS[m](Z, seed=0).astype(bool)
         dr = M & ~M.T
         rows.append(dict(scale=tr, method=m, shd=shd(M, A), skeleton_hits=int((np.triu(M | M.T) & (A | A.T)).sum()),

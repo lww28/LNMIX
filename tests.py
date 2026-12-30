@@ -5,7 +5,7 @@ from lnmix.data import er_dag, simulate, true_class
 from lnmix.graph import cpdag, is_dag, covered
 from lnmix.regress import Additive
 from lnmix.stein import hessian
-from lnmix.correct import lnmix_correct
+from lnmix.main import lnmix
 
 
 def show(M):
@@ -75,7 +75,7 @@ def t_small(n=1000, reps=10):
         return np.c_[j, m, j + np.sin(2 * m) + N[:, 2]], [(0, 2), (1, 2)]
     for f in (spouse, chain, diamond, mixpar):
         print(f"small example {f.__name__}")
-        for name, alg in (("estimate", lnmix_correct),):
+        for name, alg in (("estimate", lnmix),):
             res = {}
             for s in range(reps):
                 X, E = f(np.random.default_rng(100 + s))

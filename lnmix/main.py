@@ -74,9 +74,9 @@ def _linear(R, G, i, j):
     return i not in R.fit(j, np.flatnonzero(G[:, j]))["nl"]
 
 
-def lnmix_correct(X, seed=0, alpha=1e-3, a_lin=0.01, eta=1e-2, n_cand=None, max_pa=20, restarts=20, ks=(4, 9),
-                  crit="ratio", rule="white", starts=("peel", "empty"),
-                  search="both", jac=True, init=None, info=False):
+def lnmix(X, seed=0, alpha=1e-3, a_lin=0.01, eta=1e-2, n_cand=None, max_pa=20, restarts=20, ks=(4, 9),
+          crit="ratio", rule="white", starts=("peel", "empty"),
+          search="both", jac=True, init=None, info=False):
     n, d = X.shape
     rng = np.random.default_rng(seed)
     R = Additive(X, ks=ks, a_lin=a_lin)
