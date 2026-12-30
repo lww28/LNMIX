@@ -65,15 +65,21 @@ Mean structural Hamming distance over 10 random graphs (lower is better), n = 10
 | raw | d=10, ER2 | **1.3** | 3.6 | 5.3 | 13.9 | 10.8 | 13.3 | 20 | 1.0 |
 | raw | d=20, ER2 | **3.6** | 17.0 | 14.6 | 28.6 | 27.6 | 30.9 | 40 | 2.4 |
 | raw | d=50, ER2 | **18.3** | 69.8 | 60.1 | 85.0 | - | 74.8 | 100 | 4.0 |
+| raw | d=100, ER2 | **66.7** | 141.6 | 148.8 | 174.9 | - | 150.0 | 200 | 6.8 |
 | raw | d=10, ER4 | 7.5 | **3.4** | 7.0 | 24.4 | 22.0 | 36.9 | 40 | 2.4 |
 | raw | d=20, ER4 | **5.5** | 33.9 | 37.4 | 68.6 | 65.8 | 75.2 | 80 | 1.4 |
 | raw | d=50, ER4 | **33.8** | 191.4 | 203.3 | 190.9 | - | 193.6 | 200 | 2.4 |
+| raw | d=100, ER4 | **105.7** | 806.4 | 840.4 | 433.6* | - | 370.6 | 400 | 5.8* |
 | standardized | d=10, ER2 | **1.3** | 22.1 | 24.3 | 17.4 | - | 13.3 | 20 | 1.0 |
 | standardized | d=20, ER2 | **3.6** | 70.5 | 65.9 | 34.6 | - | 30.9 | 40 | 2.4 |
 | standardized | d=50, ER2 | **17.9** | 217.6 | 224.0 | 85.1 | - | 74.8 | 100 | 4.0 |
+| standardized | d=100, ER2 | **64.5** | 579.5 | 508.6 | 164.4 | - | 150.0 | 200 | 6.8 |
 | standardized | d=10, ER4 | **6.9** | 34.5 | 24.4 | 36.5 | - | 36.9 | 40 | 2.4 |
 | standardized | d=20, ER4 | **5.7** | 127.3 | 115.6 | 76.4 | - | 75.2 | 80 | 1.4 |
 | standardized | d=50, ER4 | **45.6** | 634.9 | 542.3 | 193.4 | - | 193.6 | 200 | 2.4 |
+| standardized | d=100, ER4 | **107.5** | 1930.6 | 1602.7 | 374.8 | - | 370.6 | 400 | 5.8* |
+
+\* Mean over 9 graphs.
 
 Other settings, d = 20, raw data:
 
@@ -86,7 +92,7 @@ Other settings, d = 20, raw data:
 
 Sachs protein data (853 cells, 11 variables, 18 reference edges), raw: this code 15, SCORE 17, NOTEARS 18, empty graph 18.
 
-Run time per graph on one CPU core: about 3 s (d = 10), 15-40 s (d = 20), 2-7 min (d = 50).
+Run time per graph on one CPU core: about 3 s (d = 10), 15-40 s (d = 20), 2-7 min (d = 50), 15-40 min (d = 100).
 
 SCORE and variance order use spline-based pruning here instead of the original CAM pruning in R. All per-graph results are in `results/`.
 
